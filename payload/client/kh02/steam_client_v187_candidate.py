@@ -17,7 +17,7 @@ def prompt_settings(directory, *, ask=input, notify=print, detect=None):
         previous = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     except (ValueError, OSError):
         previous = {}
-    notify("KH 0.2 Archipelago — Steam beta candidate")
+    notify("KH 0.2 Archipelago â€” Steam beta candidate")
     notify("Keep the game closed until the client says AP is prepared.")
     settings = {}
     for key, label in (("server", "AP server:port"), ("slot", "AP player name")):
@@ -101,13 +101,15 @@ async def connection_check(args):
         await context.shutdown()
 
 
-async def run(args):
+async def run(args, *, unified=False):
     # Packaging supplies CommonClient. No research room or seeded fixture imports.
     from CommonClient import server_loop, ClientCommandProcessor
     from .steam_context_v187_candidate import SteamContext
     from .steam_launch_v187_candidate import prepare_launch
     from .steam_platform import StartupReader, running_games, require_closed
-    from .steam_coordinator_v187_candidate import serve_prepared
+    from .steam_coordinator_v187_candidate import serve_prepared, LevelTransport
+    from .ue4ss_readiness import ReceiptStartupReader
+    from functools import partial
 
     class Commands(ClientCommandProcessor):
         def _cmd_difficulty(self, value="status"):
@@ -180,6 +182,7 @@ async def run(args):
     handed_off = False
     try:
         notify(
+            "Connect to your AP server with KH 0.2 closed." if unified else
             "Keep Steam signed in and KH 0.2 closed until AP is prepared. Launch 2.8 normally, then select 0.2."
         )
         notify(
@@ -208,6 +211,16 @@ async def run(args):
                 await asyncio.sleep(0.25)
         if context.exit_event.is_set():
             return
+        if unified:
+            from .storefront import select_store
+            store = await select_store(context, args.profiles)
+            if store is None or context.exit_event.is_set():
+                return
+            notify("Using " + ("Epic" if store == "epic" else "Steam") + " for this seed.")
+            if store == "epic":
+                from .epic_client import serve_connected
+                await serve_connected(args.package, context, notify, gui=args.gui, profiles=args.profiles)
+                return
         if getattr(args, "gui", False):
             from .steam_discovery import automatic_setup
 
@@ -215,31 +228,41 @@ async def run(args):
         # Keep preparation synchronous with respect to AP packet handling, as the
         # existing StorageSession publish contract requires. Every boundary checks
         # the admitted snapshot, installation bytes and closed-game state.
-        launch = prepare_launch(
-            context,
-            executable=args.exe,
-            profiles_root=args.profiles,
-            package_root=args.package,
-            steam_id=args.steam_id,
-            player_name=context.auth,
-            running_games=running_games,
-            require_closed=require_closed,
-            resume_target=args.resume_slot,
-        )
-        from .steam_difficulty import DifficultySession
-
-        context.steam_difficulty = DifficultySession(
-            launch.profile / "preferences", launch.prepared.storage.key, notify=notify
-        )
-        reader = StartupReader(
-            args.exe,
-            Path(args.exe).parent / "dinput8.dll",
-            expected_dll_sha256=launch.runtime.hashes["startup"],
-            packaged_dll=launch.runtime.startup,
-        )
         from .stable_runtime_v245 import RuntimeLease
+        from .steam_recovery import recover_interrupted
 
         with RuntimeLease(require_closed=require_closed) as runtime_lease:
+            if recover_interrupted(args.exe, args.profiles, require_closed=require_closed):
+                notify("Cleaned up the previous interrupted AP session. Preparing this seed.")
+            launch = prepare_launch(
+                context,
+                executable=args.exe,
+                profiles_root=args.profiles,
+                package_root=args.package,
+                steam_id=args.steam_id,
+                player_name=context.auth,
+                running_games=running_games,
+                require_closed=require_closed,
+                resume_target=args.resume_slot,
+                runtime_lease=runtime_lease,
+            )
+            from .steam_difficulty import DifficultySession
+
+            context.steam_difficulty = DifficultySession(
+                launch.profile / "preferences", launch.prepared.storage.key, notify=notify
+            )
+            reader = StartupReader(
+                args.exe,
+                Path(args.exe).parent / "dinput8.dll",
+                expected_dll_sha256=launch.runtime.hashes["startup"],
+                packaged_dll=launch.runtime.startup,
+            )
+            reader = ReceiptStartupReader(
+                reader,
+                Path(args.exe).parent / "UE4SS.log",
+                diagnostic_path=launch.directory / "ue4ss-startup.json",
+                notify=notify,
+            )
             transport = runtime_lease.stage(
                 launch.runtime.transport, launch.runtime.hashes["transport"]
             )
@@ -256,6 +279,7 @@ async def run(args):
                 running_games=running_games,
                 stop=context.exit_event,
                 notify=notify,
+                owner_factory=partial(LevelTransport, timeout=10.0),
             )
         # The coordinator has completed cleanup. This window must not claim
         # readiness for a second game process by reconnecting only the server.
@@ -326,9 +350,9 @@ def main():
     parser.add_argument(
         "--resume-slot",
         type=int,
-        choices=(0, 1),
-        default=1,
-        help="Initial load: 0 autosave, 1 manual slot 1 (default)",
+        choices=range(100),
+        default=None,
+        help="Override automatic save selection (0 for autosave, 1-99 for manual saves)",
     )
     arguments = None
     if len(sys.argv) == 1:
@@ -346,9 +370,11 @@ def main():
             parser.error("--exe is required for recovery")
         from .steam_recovery import recover
         from .steam_platform import require_closed
+        from .stable_runtime_v245 import RuntimeLease
 
-        recover(args.recover, executable=args.exe, require_closed=require_closed)
-        print("Normal startup restored. AP saves and receipts were preserved.")
+        with RuntimeLease(require_closed=require_closed):
+            recover(args.recover, executable=args.exe, require_closed=require_closed)
+        print("Session files cleaned up. Your AP mod and saves remain in place.")
         return
     if not all((args.server, args.slot, args.steam_id, args.exe)):
         parser.error("--server, --slot, --steam-id and --exe are required unless using --recover")

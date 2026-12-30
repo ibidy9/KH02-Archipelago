@@ -13,3 +13,7 @@ The root MIT license covers original project code. It does not relicense third-p
 - **Generated/edited tracker artwork:** the native HP lettering was recoloured green with AI assistance. All eight displayed Aqua ability illustrations have been replaced with game artwork in 0.4.12. Original ability files remain for provenance; the separate personal pack is not a public release asset.
 
 Zig, Archipelago, and game-asset tooling are separate development dependencies. Their executables are not included in this source repository.
+
+## UE4SS
+
+Both mods use the [KH-compatible UE4SS fork](https://github.com/ashandarei/ue4ss-goa). See [its license](integrations/ue4ss/UE4SS-LICENSE.txt). Thanks to Aesais for the KH3 integration reference and help getting started.

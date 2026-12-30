@@ -28,8 +28,8 @@ def resume_records(raw, associations, *, key, history, cookie, target=1):
         or raw[:16] != struct.pack("<4sIII", b"SAVE", 1, RAW_SIZE, 0)
     ):
         raise ValueError("Verified KH02 decoded container required")
-    if type(target) is not int or target not in (0, 1):
-        raise ValueError("Initial load must use autosave or manual slot 1")
+    if type(target) is not int or not 0 <= target < 100:
+        raise ValueError("Invalid save record index")
     history = tuple(history)
     build_policy(history)
     supported = frozenset(supported_effects())

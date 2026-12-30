@@ -2,9 +2,9 @@
 local rules = require('scripts.shared-access-rules')
 local data = require('scripts.access-data')
 local M = {}
-local function has(name)
+local function has(name,count)
     local id = data.items[name]
-    return id~=nil and Tracker:ProviderCountForCode('i'..id)>0
+    return id~=nil and Tracker:ProviderCountForCode('i'..id)>=(count or 1)
 end
 local function every(list,fn)
     for _,v in ipairs(list) do if not fn(v) then return false end end
@@ -54,7 +54,7 @@ local function evaluate(rule,options)
         return false
     end
     if op=='item' then
-        return has(rule[2])
+        return has(rule[2],rule[3])
     end
     if op=='world' then
         return options.start==rule[2] or has(rule[2]..' Access')

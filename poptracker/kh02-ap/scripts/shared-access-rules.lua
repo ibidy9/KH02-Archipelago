@@ -592,9 +592,14 @@ return {
             ["name"] = "Objective 15 - Ice Breaker",
             ["rule"] = {
                 "item",
+                "Progressive Blizzard",
+                2
+            },
+            ["yellow"] = {
+                "item",
                 "Progressive Blizzard"
             },
-            ["evidence"] = "docs/objective-venues-live-results-2026-10-16.md and prior v261 audit"
+            ["evidence"] = "Generation requires Blizzaja. Blizzaga alone is an optional early attempt."
         },
         ["131728"] = {
             ["name"] = "Objective 16 - Magic Advantage",
@@ -653,8 +658,12 @@ return {
         },
         ["131729"] = {
             ["name"] = "Objective 17 - Fight and Flight",
-            ["rule"] = true,
-            ["evidence"] = "docs/objective-venues-live-results-2026-10-16.md and prior v261 audit"
+            ["rule"] = {
+                "item",
+                "Progressive Thunder"
+            },
+            ["yellow"] = true,
+            ["evidence"] = "Generation requires Thundaga for a reliable airborne clear. Earlier attempts are optional."
         },
         ["131730"] = {
             ["name"] = "Objective 18 - Excellent Aim",

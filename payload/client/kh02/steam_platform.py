@@ -50,7 +50,7 @@ def verify_evidence(value, *, created, binding, root):
 
 def running_games():
     # Exact executable basename across storefronts; never search process memory.
-    command = """$ErrorActionPreference='Stop'; @(Get-Process -Name 'KINGDOM HEARTS 0.2 Birth by Sleep' -ErrorAction SilentlyContinue | ForEach-Object { $p=$_; @{pid=$p.Id;created=$p.StartTime.ToFileTimeUtc();path=$p.Path;window=$p.MainWindowHandle.ToInt64();modules=@($p.Modules | Where-Object {$_.ModuleName -ieq 'dinput8.dll'} | ForEach-Object {@{path=$_.FileName;base=$_.BaseAddress.ToInt64()}})}}) | ConvertTo-Json -Depth 5 -Compress"""
+    command = """$ErrorActionPreference='Stop'; @(Get-Process -Name 'KINGDOM HEARTS 0.2 Birth by Sleep' -ErrorAction SilentlyContinue | ForEach-Object { $p=$_; @{pid=$p.Id;created=$p.StartTime.ToFileTimeUtc();path=$p.Path;window=$p.MainWindowHandle.ToInt64();modules=@($p.Modules | Where-Object {$_.ModuleName -in @('dinput8.dll','dwmapi.dll','UE4SS.dll','main.dll')} | ForEach-Object {@{path=$_.FileName;base=$_.BaseAddress.ToInt64()}})}}) | ConvertTo-Json -Depth 5 -Compress"""
     result = subprocess.run(
         ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
         capture_output=True,

@@ -9,12 +9,27 @@ import struct
 
 from .storage_session_candidate import StorageSession, STEAM_BUILD
 from .steam_profiles_v187_candidate import open_profile, plain_directory
-from .steam_preparation_v187_candidate import prepare, read_associations
+from .steam_preparation_v187_candidate import RECORD_OFFSET, RECORD_SIZE, prepare, read_associations
 from .steam_save_copy import copy_and_decode
-from .steam_installation import Installation
+from .preinstalled_startup import PreinstalledStartup as Installation
+from .installed_mod import verify_installed_mod
+from .title_container import is_owned_title_container
 from .multi_record_journal_candidate import initialize
 from . import steam_runtime
 from tools.save_filename_support import wire, resume_wire, filetime
+
+
+def initial_slot(raw, requested):
+    """Choose by occupancy only. Preparation verifies the selected record's receipts."""
+    if requested is not None:
+        return requested
+    if raw is None:
+        return 1
+    for slot in (1, 0, *range(2, 100)):
+        start = RECORD_OFFSET + slot * RECORD_SIZE
+        if any(raw[start:start + RECORD_SIZE]):
+            return slot
+    raise ValueError("Unverified empty Steam save. Existing files preserved.")
 
 
 @dataclass(frozen=True)
@@ -37,7 +52,8 @@ def prepare_launch(
     player_name,
     running_games,
     require_closed,
-    resume_target=1,
+    resume_target=None,
+    runtime_lease=None,
 ):
     require_closed()
     executable = Path(executable).absolute()
@@ -47,6 +63,9 @@ def prepare_launch(
         or hashlib.sha256(executable.read_bytes()).hexdigest() != STEAM_BUILD
     ):
         raise ValueError("Select the supported Steam KH 0.2 executable")
+    # Fail before creating a profile, journal, readiness record, or session.
+    # Installation is explicit; a missing host is not an attachment timeout.
+    verify_installed_mod(package_root, executable.parent)
     xp, snapshot = context.xp_admission.current(context)
     mickey, paired = context.mickey_admission.current(context)
     if xp.mickey != mickey or paired != snapshot:
@@ -65,6 +84,9 @@ def prepare_launch(
         critical_available=True,
         mickey=mickey.mode,
     )
+    from .platform_choice import choose, remember
+    choose(profiles_root, snapshot.key, ['steam'], requested='steam')
+    remember(profiles_root, snapshot.key, 'steam')
     profile, metadata = open_profile(
         profiles_root, snapshot.key, slot_data, player_name=player_name
     )
@@ -73,7 +95,7 @@ def prepare_launch(
     targets = [
         executable.parent / n for n in ("dinput8.dll", "kh02-ap-ready.bin", "kh02-ap-resume.bin")
     ]
-    if any(p.exists() or p.is_symlink() for p in targets):
+    if any(p.exists() or p.is_symlink() for p in targets[1:]):
         raise ValueError(
             "Existing startup files preserved; recover the previous installation first"
         )
@@ -86,33 +108,29 @@ def prepare_launch(
         require_closed=require_closed,
         decoder_script=Path(package_root) / "tools/decode_kh02_save_copy.ps1",
     )
-    mode = "fresh" if decoded is None else "resume"
-    runtime = steam_runtime.select(package_root, mode=mode, starting_world=config.starting_world)
     journal = profile / "receipts" / (directory.name + ".sqlite")
     old_journals = tuple((profile / "receipts").glob("*.sqlite"))
     if any(p.is_symlink() for p in old_journals):
         raise ValueError("Receipt journals cannot be links")
     associations = read_associations(old_journals) if decoded is not None else ()
+    title_only = decoded is not None and is_owned_title_container(
+        decoded[0], profile, metadata, associations
+    )
+    mode = "fresh" if decoded is None or title_only else "resume"
+    resume_target = initial_slot(decoded[0] if mode == "resume" else None, resume_target)
+    runtime = steam_runtime.select(package_root, mode=mode, starting_world=config.starting_world)
     mods = executable.parent.parent.parent / "Content/Paks/~mods"
     plain_directory(mods)
-    mods.mkdir(parents=True, exist_ok=True)
     prototype = mods / "KH02_AP_RestartPrototype_P.pak"
     menu = mods / "TresGame-WindowsNoEditor_99_P.pak"
     installation = Installation(
-        directory / "installation",
-        require_closed=require_closed,
-        allowed_targets=(*targets, prototype, menu),
+        directory / "installation", require_closed=require_closed, allowed_targets=targets
     )
     additions = []
     for target, name in ((prototype, "prototype"), (menu, "menu")):
         data = runtime.read(name)
-        if target.is_symlink():
-            raise ValueError("Linked mod preserved; cannot prepare")
-        if target.exists():
-            if target.read_bytes() != data:
-                raise ValueError("Conflicting mod preserved: " + str(target))
-        else:
-            additions.append((target, data))
+        if target.is_symlink() or not target.is_file() or target.read_bytes() != data:
+            raise ValueError("Matching manually installed mod required: " + str(target))
     session = StorageSession(context)
     prepared = None
 
@@ -124,7 +142,7 @@ def prepare_launch(
             storage,
             journal_path=journal,
             runtime_start=config.starting_world,
-            raw=None if decoded is None else decoded[0],
+            raw=None if mode == "fresh" else decoded[0],
             associations=associations,
             target=resume_target,
         )
@@ -141,7 +159,10 @@ def prepare_launch(
         struct.pack_into("<Q", ready, 24, storage.expires)
         additions.extend(((targets[0], runtime.read("startup")), (targets[1], bytes(ready))))
         if decoded is not None:
-            additions.append((targets[2], resume_wire(ready, decoded[1])))
+            authorization = resume_wire(ready, decoded[1])
+            if title_only:
+                authorization = b"KH02ES01" + authorization[8:]
+            additions.append((targets[2], authorization))
         for name, data in (("prepared-setup.bin", prepared.payload), ("prepared-ready.bin", ready)):
             with (directory / name).open("xb") as stream:
                 stream.write(data)
@@ -151,6 +172,11 @@ def prepare_launch(
                     mode=mode,
                     profile=str(profile),
                     executable=str(executable),
+                    container_state=(
+                        "missing" if decoded is None else "title_only" if title_only else "saved"
+                    ),
+                    exclusive_preparation=runtime_lease is not None
+                    and runtime_lease.handle is not None,
                     generation=storage.generation,
                     profile_generation=metadata["generation"],
                     binding=storage.binding,
@@ -170,8 +196,10 @@ def prepare_launch(
         else:
             selected = [p for p in containers if p.name in ("KH0.2BbS_WW.png", "KH0.2BbS_JP.png")]
             if (
-                len(selected) != 1
+                len(containers) != 1
+                or len(selected) != 1
                 or selected[0].is_symlink()
+                or selected[0].stat().st_nlink != 1
                 or hashlib.sha256(selected[0].read_bytes()).hexdigest() != decoded[1]
             ):
                 raise ValueError("AP save changed after receipt preparation")

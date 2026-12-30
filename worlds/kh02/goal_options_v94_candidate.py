@@ -30,6 +30,7 @@ class AllStartingWorlds(StartingWorld):
 
     option_depths_of_darkness = 3
     option_random_start = 4
+    default = option_random_start
 
     @classmethod
     def from_text(cls, text):

@@ -68,6 +68,8 @@ def sha256(path: Path) -> str:
 
 
 class WindowsRouteTransport:
+    executable_size = 76522024
+    executable_hash = EXE_SHA256
     """Single original process handle, mapping, message hook and request stream.
 
     Use start/stop as CandidateSession component callbacks via asyncio.to_thread.
@@ -189,7 +191,7 @@ class WindowsRouteTransport:
         if not self.kernel.QueryFullProcessImageNameW(self.process, 0, path, c.byref(size)):
             raise c.WinError(c.get_last_error())
         executable = Path(path.value)
-        if executable.stat().st_size != 76522024 or sha256(executable) != EXE_SHA256:
+        if executable.stat().st_size != self.executable_size or sha256(executable) != self.executable_hash:
             raise RuntimeError("Unsupported game executable")
         window_pid = c.c_uint32()
         self.thread = self.user.GetWindowThreadProcessId(self.window, c.byref(window_pid))

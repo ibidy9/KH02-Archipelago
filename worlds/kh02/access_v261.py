@@ -15,7 +15,7 @@ def evaluate(world, state, rule):
     if op == "any":
         return any(evaluate(world, state, x) for x in args)
     if op == "item":
-        return world.owns(state, args[0])
+        return world.owns(state, *args)
     if op == "world":
         return world.world_open(state, args[0])
     if op == "selected_requirement":

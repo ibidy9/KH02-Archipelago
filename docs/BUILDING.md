@@ -1,50 +1,27 @@
-# Building and checking the Steam UE4SS release
+# Source and offline checks
 
-## Final live-passed consolidation
+The repository contains the APWorld under worlds/kh02 and the extracted client under payload. The two mods' settings and Lua scripts are in mods. The public tracker is in poptracker/kh02-ap. The code walkthrough and cheatsheet describe the earlier Steam review. Some paths in those historical notes have changed.
 
-The final source includes same-world and cross-world Forest Ivy Rail retry story preservation, plus consistent earlier-save availability when a later Forest save has been discovered. See `forest-discovery-passed-2026-11-10.md` and the preceding Forest retry records.
+## Verify a release
 
-Use the three accepted release archives pinned in `tools/steam-release-inputs-20261110.json`. In the development workspace these are preserved under `build/forest-discovery-20261111/delivery`.
+Use Windows and Python 3.13. Place the five release files in a delivery directory beside the repository. Run these commands from the repository root in PowerShell.
 
-```powershell
-py -3 -X utf8 tools/consolidate_steam_release.py --inputs <accepted-input-directory> --output <new-output-directory>
-py -3 -X utf8 tools/export_tracker_rules.py --check
-py -3 -X utf8 -m unittest discover -s tests
-py -3 -X utf8 -m unittest discover -s integrations/ue4ss/tests
-```
+    python -B tools/verify_release.py ../delivery
+    $env:PYTHONPATH = "payload"
+    python -B -m unittest discover -s tests
 
-The consolidator verifies effective client sources, generator sources, payload inventory, runtime catalogs, installed mod hashes and standard tracker contents against this repository. It preserves the accepted APWorld and every executable/pak/config member of the mod. Only the mod's installation sheet changes. No installation, test arming or publication occurs.
+The verifier compares the archives and nested client with the source, checks the game mod catalogs and selects each Steam runtime offline. It uses temporary directories. No game, AP server or installed mod is needed.
 
-The formatted save-filename helper is the sole allowed source-byte difference; its Python AST must match exactly and the report identifies it.
+## Native code
 
-The output separates player downloads from a maintainer verification report. The personal tracker is excluded. Hashes are verification records, not a security audit.
+The gameplay code is provided as the actual assembled inputs for each store. Steam has separate fresh and resume variants for four starting worlds. Epic has a shared gameplay DLL and its own startup. The duplicate files preserve the exact inputs per variant.
 
-For native rebuilding use the instructions below and the current source manifests. A newly compiled DLL is a new artifact, not automatically the live-passed DLL. The generated host allowlist must match the packaged eight core variants.
+Use Zig 0.16.0 on Windows. tools/native-commands.json contains argument arrays for each gameplay variant and Epic startup. Execute from the repository root with Zig on PATH. Use a separate output folder for each command, retaining the DLL basename after -o. Steam variants all produce Kh02FreshTransport.dll. For Steam startup run
 
-`consolidate_ue4ss_release.py`, `ue4ss-rc2-inputs.json` and `package_review_cleanup.py` reproduce earlier stages. They deliberately pin older native binaries and must not be used to assemble this final release.
+    python tools/build_ue4ss_startup.py --zig <zig.exe> --output <new-directory>
 
-## Source layout and overlays
+The Steam UE4SS host builds with tools/build_ue4ss_host.py. Epic uses native/epic/host/tools/build_ue4ss_host.py. Both require an x64 MSVC developer environment, the KH-compatible UE4SS SDK, its ImGui and Zydis dependencies, and a matching UE4SS import library. See --help for arguments. Each store's native folder includes its runtime-catalog.json. Stage matching transports relative to the catalog before compiling the host.
 
-- `worlds/kh02`: generation, settings, access rules, AP launcher entry.
-- `payload/client/kh02`: shared client implementation. Historical versioned module names are still active imports, not disposable files.
-- `integrations/ue4ss/client`: replacement modules copied over identically named payload modules during UE4SS packaging. These are the effective sources for those names.
-- `integrations/ue4ss/Scripts` and `native`: Lua lifecycle observations and native UE4SS host.
-- `native/transport`: preserved game-specific gameplay/receipt core.
-- `native/startup` and `integrations/ue4ss/startup`: early save-isolation and Critical startup code.
-- `poptracker/kh02-ap`: standard 0.4.13 source, layouts, rules and artwork provenance.
+## Distribution boundary
 
-The generated `verification.json` maps packaged Python modules to their effective source paths. Four CPython SQLite support files are third-party release inputs, covered by `licenses/Python-LICENSE.txt`.
-
-## Native changes
-
-Use [the UE4SS build instructions](../integrations/ue4ss/BUILDING.md) for core source reconstruction, native host and startup builds. Exact source reconstruction can be checked offline. Recompiled binaries are new development artifacts and require their own validation; do not substitute them for accepted binaries simply to make a release.
-
-`tools/package_ue4ss_candidate.py` is the lower-level development packager for new candidates. It applies the UE4SS client overlay. It preserves the generator from its supplied base APWorld: if world logic changes, that base must be rebuilt and checked as well.
-
-## Historical build tools
-
-`tools/build.py import-release/package`, `tools/release-inputs.json`, `tools/build_native.py`, and older source-export documents describe the pre-UE4SS public beta. They remain for recovery and provenance. Their output is not a substitute for the current UE4SS delivery. Do not run the legacy package command expecting it to apply the manual-mod client overlay.
-
-The cooked paks remain accepted game-derived inputs. There is no standalone source-only pipeline for recreating them without the supported game and asset tools. Likewise, UE4SS and CPython retain third-party build/license requirements. Source availability does not imply all binary inputs are original project code.
-
-Never commit player saves, seed files, profiles, passwords, crash dumps or private captures. No publication is performed by these tools.
+This checkout does not provide a one-command build from scratch. The external UE4SS framework, cooked game paks and Python SQLite runtime are binary inputs supplied in the release downloads. The client manifest covers the nested payload archive and its members. The host checks approved runtime hashes. Compiling the same code can change Windows build IDs. Rebuilding requires updating the corresponding catalogs, host, mod inventories and client manifest and retesting the resulting packages. Never bypass these checks to substitute DLLs.

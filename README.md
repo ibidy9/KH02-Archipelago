@@ -1,17 +1,17 @@
 # Kingdom Hearts 0.2 Archipelago Randomizer
 
-An Archipelago multiworld randomizer for **Kingdom Hearts 0.2 Birth by Sleep – A Fragmentary Passage**, included in the Steam version of Kingdom Hearts HD 2.8 Final Chapter Prologue.
+An Archipelago multiworld randomizer for **Kingdom Hearts 0.2 Birth by Sleep – A Fragmentary Passage**, included in Kingdom Hearts HD 2.8 Final Chapter Prologue.
 
 Find abilities, magic, world access, wardrobe pieces, and other rewards throughout your game—or receive them from friends playing other games in the same multiworld.
 
-**Steam public beta · Windows/Steam only.** Epic Games Store support is planned separately. The earlier build passed a full seeded playthrough. This UE4SS update has partial playthrough and focused regression coverage, including the final Wayfinder, Forest retry, and save-point access checks. The maintainer has reviewed the main implementation paths. It remains a public beta; please report problems.
+**Windows public beta for Steam and Epic Games Store**
 
 ## Features
 
 - **Randomized rewards:** treasure chests, objectives, Castle gears, boss encounters, world exits, Lingering Memories, and level checks from 51 through 70.
 - **Ability unlocks:** Cartwheel, Barrier, Counter Blast, Aerial Recovery, Doubleflight, Air Slide, Shotlock, and Spellweaver.
 - **Progressive magic:** unlock Firaga, Blizzaga, and Thundaga, then their corresponding Grand Magic. Curaga is a separate unlock.
-- **Independent world access:** find access to Castle Town, The World Within, Forest of Thorns, and Depths of Darkness. Choose a starting world or randomize it.
+- **Independent world access:** find access to Castle Town, The World Within, Forest of Thorns, and Depths of Darkness. The starting world defaults to random. You can choose a specific world in your YAML.
 - **Starting loadout options:** choose which abilities and spells you begin with. Random starts only include Depths if you begin with Cartwheel or Barrier.
 - **Two goals:** defeat Demon Tide or Zodiac Phantom at the end of the boss rush. Choose Wayfinders, Zodiac relics, or complete wardrobe sets as the goal-unlock requirement.
 - **Wardrobe randomization:** all 51 unlockable pieces are included. Objectives are checks independent of their original wardrobe rewards.
@@ -27,42 +27,47 @@ Find abilities, magic, world access, wardrobe pieces, and other rewards througho
 
 The YAML also lets you prevent important items from being placed behind Zodiac Phantom when that difficult fight is optional.
 
-## Downloads and requirements
+## Downloads
 
-Download these files from this repository's **Releases** page:
+Use the [release downloads](https://github.com/ibidy9/KH02-Archipelago/releases) for Windows. Install one APWorld and the mod for the copy of KH 2.8 you play.
 
-| File | Purpose |
+| Download | Who needs it |
 | --- | --- |
-| `kh02.apworld` | World generation and the KH client |
-| `kh02-steam-mod.zip` | Manually installed game mod |
-| `kh02-poptracker-0.4.13.zip` | Optional PopTracker pack |
-| `PLAYER-INSTALL.txt` | Offline setup instructions |
+| `kh02.apworld` | Players and seed generators. Includes the KH 0.2 Client for both stores. |
+| `kh02-steam-mod.zip` | Steam players |
+| `KH02-Epic-Mod.zip` | Epic Games Store players |
+| `kh02-poptracker-0.4.14.zip` | Optional tracker for either store |
+| `PLAYER-INSTALL.txt` | Offline instructions |
 
-You need the **Windows Steam version of KH 2.8**, [Archipelago](https://github.com/ArchipelagoMW/Archipelago/releases), and optionally [PopTracker](https://github.com/black-sliver/PopTracker/releases). The client has been tested with Archipelago **0.6.7 and 0.6.8**. This world does not require 0.6.8.
+Use [Archipelago](https://github.com/ArchipelagoMW/Archipelago/releases) 0.6.8 for the tested setup. GitHub's source archives are for developers. UE4SS is included in each mod.
 
-The APWorld includes the client. Install the game mod separately using the steps below. GitHub's automatic **Source code** downloads are not the player installation package. These instructions describe the UE4SS candidate; older public builds used a different installation method.
+## Install the mod
 
-## Installation and seed generation
+Run 0.2 once through your store before installing so the game creates its local data. Close the game and client. If updating, back up your old mod and replace the KH02 AP files together with the APWorld. Keep your saves. Check any file conflicts with other mods first, especially `dinput8.dll`, `dwmapi.dll` and an existing UE4SS install.
+
+- **Steam** — Browse local files for KH 2.8. Open **KINGDOM HEARTS 0.2 Birth by Sleep**. Extract the Steam ZIP here, merging `Binaries` and `Content`.
+- **Epic** — Open the KH 2.8 installation folder. Extract the Epic ZIP here, **one level above** `KINGDOM HEARTS 0.2 Birth by Sleep`. That folder is already in the ZIP.
+
+Check inside the 0.2 folder for `Binaries\Win64\Mods\KH02ReceiptHost\dlls\main.dll` and both AP paks in `Content\Paks\~mods`. Epic also has `Binaries\Win64\Kh02EgsReceipt.dll`. If you play both copies, install each mod only in its own game folder.
+
+## Set up Archipelago
 
 1. In Archipelago Launcher, choose **Install APWorld** and select `kh02.apworld`. Restart the launcher afterward.
 2. Use **Options Creator** to create a YAML for **Kingdom Hearts 0.2 Birth by Sleep**. Choose your player name, starting loadout, goal, and other settings.
 3. Give that YAML to the person generating your multiworld, or use it to generate your own. **The generator also needs this APWorld installed.**
 4. Host the generated seed and keep the server address, port, and your exact player name.
-5. For PopTracker, put its ZIP in your PopTracker `packs` folder without extracting it, then select the KH 0.2 pack.
-
-With the game closed, use Steam's **Browse local files**, then open the **KINGDOM HEARTS 0.2 Birth by Sleep** folder inside the collection. Extract `kh02-steam-mod.zip` here, merging its `Binaries` and `Content` folders with the existing ones. If asked to replace an existing file, stop and check which mod owns it. Keep the ZIP as a record of the files you installed.
+5. For [PopTracker](https://github.com/black-sliver/PopTracker/releases) 0.34.1 or newer, put its ZIP in your PopTracker `packs` folder without extracting it, then select the KH 0.2 pack.
 
 ## Starting a session
 
-1. Open **Steam** and sign into the account you use for KH. Keep **0.2 closed**.
-2. Open **KH 0.2 Client** from Archipelago Launcher.
-3. Connect using your server address and player name.
-4. Wait for **“AP is prepared.”** The client detects the supported Steam installation, checks the installed mod, and prepares isolated saves.
-5. Launch **Kingdom Hearts HD 2.8 Final Chapter Prologue** through Steam, then select **0.2**.
-6. Once the client says it is attached, start a **New Game** for a new seed or load one of that seed's AP saves.
-7. If using PopTracker, connect it to the same room and player.
+1. Sign in to the store you want to use. Keep 0.2 closed.
+2. Open **KH 0.2 Client** in Archipelago Launcher. Connect with your server address (host:port), player name and any room password.
+3. If both games are detected, choose Steam or Epic when asked. The client remembers the choice locally for that seed and player. Use the same store and account when resuming.
+4. Wait for **AP is prepared**. Launch KH 2.8 through the selected store and choose 0.2. Accept the system data prompt if it appears.
+5. Wait at the title screen for **AP is attached**. Choose **New Game** for a fresh seed. To resume, load your AP save. If you see your vanilla saves, stop and close the game.
+6. Keep the client open. If using PopTracker, connect to the same room and player.
 
-Keep the client open while playing. You do not need to enter a Steam ID or locate the 0.2 executable yourself.
+If Epic isn't detected, put the full path of the collection folder containing `KINGDOM HEARTS 0.2 Birth by Sleep` on one line in `%LOCALAPPDATA%\KH02AP\epic-folder.txt`. Restart the client. Remove that override when it's no longer needed.
 
 ## Saves and ending a session
 
@@ -82,8 +87,8 @@ Create a folder **outside the game installation**, such as `KH02 AP disabled` on
 
 | From | File | Move into |
 | --- | --- | --- |
-| `Content\Paks\~mods` | `KH02_AP_RestartPrototype_P.pak` | Your backup's `paks` folder |
-| `Content\Paks\~mods` | `TresGame-WindowsNoEditor_99_P.pak` | Your backup's `paks` folder |
+| `Content\Paks\`mods` | `KH02_AP_RestartPrototype_P.pak` | Your backup's `paks` folder |
+| `Content\Paks\`mods` | `TresGame-WindowsNoEditor_99_P.pak` | Your backup's `paks` folder |
 | `Binaries\Win64` | `dinput8.dll` | Your backup's `loaders` folder |
 | `Binaries\Win64` | `dwmapi.dll` | Your backup's `loaders` folder |
 
@@ -93,11 +98,11 @@ Launch normally **without the KH client** to use your vanilla saves. Move the fi
 
 ## Removing old seed saves
 
-Each seed and player slot has its own profile. Reconnecting to the same seed reuses it; playing new seeds adds more folders. The client never deletes old profiles automatically.
+Each seed and player slot has its own profile. Keep the save files and item history together. Never copy a single slot between stores or seeds. Reconnecting to the same seed reuses it; playing new seeds adds more folders. The client never deletes old profiles automatically.
 
 1. Close the game normally, let cleanup finish, then close the KH client.
 2. Paste `%LOCALAPPDATA%\KH02AP\profiles` into File Explorer's address bar.
-3. Find the seed you no longer want. Folder names start with the seed name, followed by the player slot (`P1`, for example) and an identifier. Open `profile.json` in Notepad and check its `label` for the seed and player name. Don't edit it.
+3. For Epic, first open `epic` and the account folder. Find the seed you no longer want. Folder names start with the seed name, followed by the player slot (`P1`, for example) and an identifier. Open `profile.json` in Notepad and check its `label` for the seed and player name. Don't edit it.
 4. Move the **entire seed folder** somewhere else to keep a backup, or delete that folder if you are finished with it.
 
 Keep the folder intact when backing it up: saves and item-receipt history belong together. Don't delete individual files inside a profile to troubleshoot a run you want to keep. Removing a profile removes that seed's local progress, not its server-side checks, and does not affect vanilla saves or other seed profiles. To resume a backed-up profile, restore the whole folder to its original location while the game and client are closed; don't merge it with a newly created profile.
@@ -121,18 +126,17 @@ The Mines entrance requires Doubleflight. Before you receive it, the entrance st
 
 - Demon Tide is only accessible when Demon Tide is the selected goal.
 - Objective 51 is not available as an AP check and cannot be completed in this randomizer.
-- Epic Games Store is not supported by this build.
 - Mickey's navigation outside Depths can be imperfect. He can warp to catch up, but may remain outside some boss barriers while still assisting.
 - Very long item or player names can extend beyond the popup background.
 - Tracker map positions are guides; please report any remaining misplaced markers.
 
 ## Reporting issues
 
-Open an issue on this repository with your settings, world and location, what happened, and what you expected. For travel or loading problems, include the save slot, destination, and steps leading up to the issue. Include relevant client errors or logs when available; do not post server passwords.
+Include your store, Archipelago version, current world, save slot and the steps that led to the issue. For attachment problems, include the relevant lines from KH02Client logs in Archipelago's logs folder. Remove passwords, addresses, account identifiers and personal paths before posting. Keep your profile intact.
 
 ## Credits
 
-OpenAI Codex generated most of the implementation and assisted with investigation, testing tools, and debugging. The maintainer designed the randomizer settings and logic and performed extensive manual in-game testing. The maintainer reviewed the main implementation paths and discussed their behavior, safety checks, and failure handling. The scope and limits are recorded in [the code walkthrough](docs/CODE-WALKTHROUGH.md); this was not a line-by-line audit of every helper or third-party dependency.
+OpenAI Codex generated most of the implementation and assisted with investigation, testing tools, and debugging. The maintainer designed the randomizer settings and logic and performed extensive manual in-game testing. The maintainer reviewed the main Steam implementation paths before the Epic port and discussed their behavior, safety checks, and failure handling. The scope and limits are recorded in [the code walkthrough](docs/CODE-WALKTHROUGH.md); the later Epic changes were tested separately and were outside that walkthrough.
 
 Built for [Archipelago](https://archipelago.gg/) and [PopTracker](https://github.com/black-sliver/PopTracker). Wardrobe and Wayfinder reference artwork was sourced from [KHWiki](https://www.khwiki.com/). Kingdom Hearts and its game assets belong to their respective owners. This is an unofficial fan project.
 

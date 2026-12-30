@@ -591,9 +591,14 @@
       "name": "Objective 15 - Ice Breaker",
       "rule": [
         "item",
+        "Progressive Blizzard",
+        2
+      ],
+      "yellow": [
+        "item",
         "Progressive Blizzard"
       ],
-      "evidence": "docs/objective-venues-live-results-2026-10-16.md and prior v261 audit"
+      "evidence": "Generation requires Blizzaja. Blizzaga alone is an optional early attempt."
     },
     "131728": {
       "name": "Objective 16 - Magic Advantage",
@@ -652,8 +657,9 @@
     },
     "131729": {
       "name": "Objective 17 - Fight and Flight",
-      "rule": true,
-      "evidence": "docs/objective-venues-live-results-2026-10-16.md and prior v261 audit"
+      "rule": ["item", "Progressive Thunder"],
+      "yellow": true,
+      "evidence": "Generation requires Thundaga for a reliable airborne clear. Earlier attempts are optional."
     },
     "131730": {
       "name": "Objective 18 - Excellent Aim",
@@ -1616,7 +1622,7 @@
     "Yellow: Forest chest4, Zodiac Phantom, Objective41 without Barrier and Objective47 without Barrier.",
     "Generation requires Cartwheel, Barrier and Cure before Zodiac Phantom; tracker remains yellow with fight access when any are missing.",
     "Frozen Rail Raid: Castle Town, WW and Depths confirmed; Forest remains excluded.",
-    "Ice Breaker requires Blizzard, without a world restriction.",
+    "Ice Breaker requires Blizzaja in logic. Blizzaga allows an early attempt.",
     "Enemy world coverage follows KH Wiki KH0.2 location tables; Earth Cores in WW require boss rush."
   ]
 }

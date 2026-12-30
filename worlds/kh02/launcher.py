@@ -52,7 +52,7 @@ def unpack():
 
 def main(*args):
     if sys.platform != "win32":
-        raise RuntimeError("KH02 client currently supports Steam on Windows only")
+        raise RuntimeError("KH02 client currently supports Windows only")
     root = unpack()
     for name in ("client", "tools"):
         if name in sys.modules:
@@ -103,7 +103,8 @@ def main(*args):
                 steam_id=None,
                 package=root,
                 profiles=Path(os.environ["LOCALAPPDATA"]) / "KH02AP/profiles",
-                resume_slot=1,
-            )
+                resume_slot=None,
+            ),
+            unified=True
         )
     )

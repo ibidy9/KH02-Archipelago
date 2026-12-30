@@ -14,7 +14,8 @@ assignees: ''
 Include your world, location, save slot, and relevant settings. For travel issues, say where you started and whether you used travel, restart, or retry.
 
 **Versions**
-APWorld release, Archipelago version, and tracker version if relevant.
+Steam or Epic, APWorld release, Archipelago version, and tracker version if relevant.
 
 **Errors or screenshots**
 Please remove passwords and private room information before sharing logs.
+
