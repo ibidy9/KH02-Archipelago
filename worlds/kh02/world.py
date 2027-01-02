@@ -2,7 +2,7 @@
 
 from BaseClasses import Item, ItemClassification as IC, Location, Region
 from worlds.AutoWorld import World
-from worlds.generic.Rules import set_rule
+from worlds.generic.Rules import add_item_rule, set_rule
 
 from .starting_loadout_v258 import (
     StartingLoadoutOptions as MickeyOptions,
@@ -160,6 +160,43 @@ class KH02World(World):
                 names.remove(name)
                 names.append(self.get_filler_item_name())
         self.multiworld.itempool.extend(self.create_item(name) for name in names)
+
+    @classmethod
+    def stage_pre_fill(cls, multiworld):
+        if multiworld.players == 1:
+            return
+
+        # Sample individual copies after inventory replacement and item linking.
+        # AP compares items by player and name, so use identity for duplicate Potions.
+        pools = {p: ([], []) for p in multiworld.get_game_players(GAME)}
+        for item in multiworld.itempool:
+            if item.player not in pools or item.advancement:
+                continue
+            world = multiworld.worlds[item.player]
+            if item.name in world.options.non_local_items.value:
+                continue
+            consumables, wardrobe = pools[item.player]
+            if item.name in FILLER_WEIGHTS:
+                consumables.append(item)
+            elif item.name in world.wardrobe.all_names:
+                wardrobe.append(item)
+
+        local = set()
+        for player, (consumables, wardrobe) in pools.items():
+            world = multiworld.worlds[player]
+            for pool, percentage in (
+                (consumables, world.options.local_consumables_percentage.value),
+                (wardrobe, world.options.local_wardrobe_percentage.value),
+            ):
+                count = len(pool) * percentage // 100
+                local.update(id(item) for item in world.random.sample(pool, count))
+
+        if local:
+            for location in multiworld.get_unfilled_locations():
+                add_item_rule(
+                    location,
+                    lambda item, player=location.player: item.player == player or id(item) not in local,
+                )
 
     def set_rules(self):
         for row in self.rows:

@@ -25,6 +25,8 @@ Find abilities, magic, world access, wardrobe pieces, and other rewards througho
 - **Separate AP saves for each seed**, world restarts, and retries for Castle's Demon Tower, Phantom Aqua 3, the Forest Ivy Rail, and the final Forest Darkside.
 - **PopTracker support:** an overview, world maps and checks, objectives, and wardrobe sets.
 
+In multiworlds, `local_consumables_percentage` and `local_wardrobe_percentage` each default to **50%**. Each setting keeps a random share of that pool in your world, rounded down. The rest can appear anywhere. Set either to 0 to leave placement unrestricted or 100 to keep all eligible items local. Progression wardrobe pieces, traps, and items explicitly set to non-local are exempt.
+
 The YAML also lets you prevent important items from being placed behind Zodiac Phantom when that difficult fight is optional.
 
 ## Downloads

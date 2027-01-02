@@ -1,7 +1,7 @@
 """Starting abilities use AP precollected items and the existing receipt path."""
 
 from dataclasses import dataclass
-from Options import Choice, Toggle
+from Options import Choice, Range, Toggle
 from .deathlink_options_v253 import DeathLinkOptions
 
 
@@ -89,6 +89,24 @@ class StartingThunder(Choice):
     default = 0
 
 
+class LocalConsumablesPercentage(Range):
+    """Percentage of consumables kept in your world. The rest can appear anywhere."""
+
+    display_name = "Local Consumables Percentage"
+    range_start = 0
+    range_end = 100
+    default = 50
+
+
+class LocalWardrobePercentage(Range):
+    """Percentage of non-progression wardrobe pieces kept in your world. The rest can appear anywhere."""
+
+    display_name = "Local Wardrobe Percentage"
+    range_start = 0
+    range_end = 100
+    default = 50
+
+
 @dataclass
 class StartingLoadoutOptions(DeathLinkOptions):
     start_cartwheel: StartCartwheel
@@ -103,6 +121,8 @@ class StartingLoadoutOptions(DeathLinkOptions):
     starting_fire: StartingFire
     starting_blizzard: StartingBlizzard
     starting_thunder: StartingThunder
+    local_consumables_percentage: LocalConsumablesPercentage
+    local_wardrobe_percentage: LocalWardrobePercentage
 
 
 LOADOUT_ITEMS = {

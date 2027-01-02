@@ -1,3 +1,11 @@
+# Local consumables and wardrobe options (v0.3.0-beta.2)
+
+New multiworld seeds keep 50% of consumables and 50% of non-progression wardrobe pieces in your own world by default. Adjust `local_consumables_percentage` and `local_wardrobe_percentage` independently from 0 to 100. Set both to 0 for the previous behavior. The remaining items can appear anywhere.
+
+If you already have the Steam or Epic mod from v0.3.0-beta.1, only update **kh02.apworld**. The generator needs the new APWorld to use these settings. Existing seeds keep their placements. Both mod ZIPs and PopTracker are unchanged.
+
+For a first install, download **kh02.apworld** and the mod ZIP for your store. Follow **PLAYER-INSTALL.txt**. Please include your store and save slot with bug reports. Codex generated most of the code. See the README for review details and credits.
+
 # Kingdom Hearts 0.2 Archipelago • Steam and Epic Games Store public beta
 
 Steam and Epic now use the same KH 0.2 Client. If you have both installed, choose a store the first time you connect. The client remembers it for that seed and player.
